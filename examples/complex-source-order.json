@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "E-Commerce Order",
+  "type": "object",
+  "properties": {
+    "orderId": { "type": "string" },
+    "placedAt": { "type": "string", "format": "date-time" },
+    "customer": {
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "integer" },
+        "profile": {
+          "type": "object",
+          "properties": {
+            "firstName": { "type": "string" },
+            "lastName": { "type": "string" },
+            "email": { "type": "string", "format": "email" },
+            "phone": { "type": "string" },
+            "preferences": {
+              "type": "object",
+              "properties": {
+                "marketingOptIn": { "type": "boolean" },
+                "preferredLanguage": { "type": "string", "enum": ["en", "fr", "de", "ja"] },
+                "newsletterFrequency": { "type": "string", "enum": ["daily", "weekly", "monthly", "never"] }
+              }
+            }
+          },
+          "required": ["firstName", "lastName", "email"]
+        },
+        "addresses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "enum": ["billing", "shipping"] },
+              "line1": { "type": "string" },
+              "line2": { "type": "string" },
+              "city": { "type": "string" },
+              "state": { "type": "string" },
+              "postalCode": { "type": "string" },
+              "country": { "type": "string" },
+              "coordinates": {
+                "type": "object",
+                "properties": {
+                  "lat": { "type": "number" },
+                  "lng": { "type": "number" }
+                }
+              }
+            },
+            "required": ["type", "line1", "city", "country"]
+          }
+        }
+      },
+      "required": ["customerId", "profile"]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lineNumber": { "type": "integer" },
+          "sku": { "type": "string" },
+          "name": { "type": "string" },
+          "quantity": { "type": "integer" },
+          "unitPrice": { "type": "number" },
+          "discounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": { "type": "string" },
+                "description": { "type": "string" },
+                "amount": { "type": "number" },
+                "type": { "type": "string", "enum": ["percentage", "fixed"] }
+              }
+            }
+          },
+          "variant": {
+            "type": "object",
+            "properties": {
+              "size": { "type": "string" },
+              "color": { "type": "string" },
+              "material": { "type": "string" }
+            }
+          },
+          "warehouse": {
+            "type": "object",
+            "properties": {
+              "locationId": { "type": "string" },
+              "zone": { "type": "string" },
+              "aisle": { "type": "string" },
+              "shelf": { "type": "string" },
+              "stockLevel": { "type": "integer" }
+            }
+          }
+        },
+        "required": ["lineNumber", "sku", "quantity", "unitPrice"]
+      }
+    },
+    "payment": {
+      "type": "object",
+      "properties": {
+        "method": { "type": "string", "enum": ["credit_card", "paypal", "bank_transfer", "crypto"] },
+        "status": { "type": "string", "enum": ["authorized", "captured", "refunded", "failed"] },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "card": {
+          "type": "object",
+          "properties": {
+            "lastFour": { "type": "string" },
+            "brand": { "type": "string", "enum": ["visa", "mastercard", "amex"] },
+            "expiryMonth": { "type": "integer" },
+            "expiryYear": { "type": "integer" }
+          }
+        },
+        "billingAddress": {
+          "type": "object",
+          "properties": {
+            "line1": { "type": "string" },
+            "city": { "type": "string" },
+            "postalCode": { "type": "string" },
+            "country": { "type": "string" }
+          }
+        }
+      },
+      "required": ["method", "amount", "currency"]
+    },
+    "shipping": {
+      "type": "object",
+      "properties": {
+        "carrier": { "type": "string", "enum": ["ups", "fedex", "dhl", "usps"] },
+        "service": { "type": "string", "enum": ["standard", "express", "overnight"] },
+        "trackingNumber": { "type": "string" },
+        "estimatedDelivery": { "type": "string", "format": "date" },
+        "cost": { "type": "number" },
+        "package": {
+          "type": "object",
+          "properties": {
+            "weightKg": { "type": "number" },
+            "dimensionsCm": {
+              "type": "object",
+              "properties": {
+                "length": { "type": "number" },
+                "width": { "type": "number" },
+                "height": { "type": "number" }
+              }
+            },
+            "isFragile": { "type": "boolean" },
+            "requiresSignature": { "type": "boolean" }
+          }
+        }
+      },
+      "required": ["carrier", "service"]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "author": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "body": { "type": "string" },
+          "visibility": { "type": "string", "enum": ["internal", "customer"] }
+        }
+      }
+    }
+  },
+  "required": ["orderId", "customer", "items", "payment"]
+}

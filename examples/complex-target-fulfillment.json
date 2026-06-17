@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fulfillment Record",
+  "type": "object",
+  "properties": {
+    "fulfillmentId": { "type": "string" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "buyer": {
+      "type": "object",
+      "properties": {
+        "externalId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "contactEmail": { "type": "string", "format": "email" },
+        "contactPhone": { "type": "string" },
+        "locale": { "type": "string", "enum": ["en-US", "fr-FR", "de-DE", "ja-JP"] },
+        "communicationSettings": {
+          "type": "object",
+          "properties": {
+            "allowMarketing": { "type": "boolean" },
+            "emailFrequency": { "type": "string", "enum": ["DAILY", "WEEKLY", "MONTHLY", "NONE"] }
+          }
+        }
+      },
+      "required": ["externalId", "displayName", "contactEmail"]
+    },
+    "shipTo": {
+      "type": "object",
+      "properties": {
+        "recipient": { "type": "string" },
+        "addressLines": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "locality": { "type": "string" },
+        "region": { "type": "string" },
+        "postCode": { "type": "string" },
+        "countryCode": { "type": "string" },
+        "geoPoint": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          }
+        }
+      },
+      "required": ["recipient", "addressLines", "locality", "countryCode"]
+    },
+    "picks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sequence": { "type": "integer" },
+          "productCode": { "type": "string" },
+          "productTitle": { "type": "string" },
+          "qtyOrdered": { "type": "integer" },
+          "qtyPicked": { "type": "integer" },
+          "pricePerUnit": { "type": "number" },
+          "appliedPromos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "promoCode": { "type": "string" },
+                "label": { "type": "string" },
+                "deduction": { "type": "number" },
+                "kind": { "type": "string", "enum": ["PERCENT", "FLAT"] }
+              }
+            }
+          },
+          "attributes": {
+            "type": "object",
+            "properties": {
+              "sizeCode": { "type": "string" },
+              "colorCode": { "type": "string" },
+              "materialCode": { "type": "string" }
+            }
+          },
+          "pickLocation": {
+            "type": "object",
+            "properties": {
+              "facilityCode": { "type": "string" },
+              "areaCode": { "type": "string" },
+              "row": { "type": "string" },
+              "bay": { "type": "string" },
+              "onHand": { "type": "integer" }
+            },
+            "required": ["facilityCode"]
+          }
+        },
+        "required": ["sequence", "productCode", "qtyOrdered", "pricePerUnit"]
+      }
+    },
+    "billing": {
+      "type": "object",
+      "properties": {
+        "paymentInstrument": {
+          "type": "string",
+          "enum": ["CREDIT_CARD", "PAYPAL", "WIRE", "CRYPTO"]
+        },
+        "paymentState": {
+          "type": "string",
+          "enum": ["AUTHORISED", "SETTLED", "REVERSED", "DECLINED"]
+        },
+        "chargedAmount": { "type": "number" },
+        "isoCurrency": { "type": "string" },
+        "cardSummary": {
+          "type": "object",
+          "properties": {
+            "lastDigits": { "type": "string" },
+            "scheme": { "type": "string", "enum": ["VISA", "MC", "AMEX"] },
+            "expires": { "type": "string" }
+          }
+        },
+        "chargedAddress": {
+          "type": "object",
+          "properties": {
+            "street": { "type": "string" },
+            "town": { "type": "string" },
+            "zip": { "type": "string" },
+            "nation": { "type": "string" }
+          }
+        }
+      },
+      "required": ["paymentInstrument", "chargedAmount", "isoCurrency"]
+    },
+    "delivery": {
+      "type": "object",
+      "properties": {
+        "courier": { "type": "string", "enum": ["UPS", "FEDEX", "DHL", "USPS"] },
+        "tier": { "type": "string", "enum": ["GROUND", "EXPEDITED", "NEXT_DAY"] },
+        "trackingRef": { "type": "string" },
+        "eta": { "type": "string", "format": "date" },
+        "shippingCost": { "type": "number" },
+        "parcel": {
+          "type": "object",
+          "properties": {
+            "massKg": { "type": "number" },
+            "sizeCm": {
+              "type": "object",
+              "properties": {
+                "l": { "type": "number" },
+                "w": { "type": "number" },
+                "h": { "type": "number" }
+              }
+            },
+            "fragile": { "type": "boolean" },
+            "signatureRequired": { "type": "boolean" }
+          }
+        }
+      },
+      "required": ["courier", "tier"]
+    },
+    "customerMessages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sender": { "type": "string" },
+          "sentAt": { "type": "string", "format": "date-time" },
+          "text": { "type": "string" },
+          "scope": { "type": "string", "enum": ["INTERNAL", "CUSTOMER"] }
+        }
+      }
+    }
+  },
+  "required": ["fulfillmentId", "buyer", "picks", "billing"]
+}

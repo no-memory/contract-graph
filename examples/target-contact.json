@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Contact",
+  "type": "object",
+  "properties": {
+    "fullName": { "type": "string", "description": "Combined name" },
+    "emailAddress": { "type": "string", "format": "email" },
+    "yearsOld": { "type": "integer" },
+    "active": { "type": "boolean" },
+    "registeredDate": { "type": "string" },
+    "labels": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "line1": { "type": "string" },
+        "town": { "type": "string" },
+        "postcode": { "type": "string" }
+      }
+    }
+  },
+  "required": ["fullName", "emailAddress"]
+}

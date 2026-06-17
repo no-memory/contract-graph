@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "orderId": { "type": "integer" },
+    "customerName": { "type": "string" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "product": { "type": "string" },
+          "quantity": { "type": "integer" },
+          "unitPrice": { "type": "number" }
+        },
+        "required": ["product", "quantity"]
+      }
+    },
+    "totalAmount": { "type": "number" },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "confirmed", "shipped", "delivered", "cancelled"]
+    },
+    "placedAt": { "type": "string", "format": "date-time" }
+  },
+  "required": ["orderId", "customerName", "items"]
+}
